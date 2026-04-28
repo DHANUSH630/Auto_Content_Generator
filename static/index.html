@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Content Automation System - Generate, design, and auto-publish social media content">
+    <title>AutoContentGen — AI Content Factory</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <div class="app">
+
+        <!-- ═══════════════ HEADER ═══════════════ -->
+        <header class="header">
+            <div class="header-brand">
+                <div class="header-logo">⚡</div>
+                <div>
+                    <div class="header-title">AutoContentGen</div>
+                    <div class="header-subtitle">AI Content Factory</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="badge badge-success" id="statusBadge">● DEMO MODE</span>
+                <button class="btn btn-sm btn-secondary" id="seedBtn" title="Populate with demo data">🌱 Seed Data</button>
+                <button class="btn-icon" id="refreshBtn" title="Refresh (R)">🔄</button>
+            </div>
+        </header>
+
+        <!-- ═══════════════ MAIN ═══════════════ -->
+        <main class="main-content">
+
+            <nav class="nav-tabs" id="mainNav">
+                <button class="nav-tab active" data-tab="dashboard"><span class="tab-icon">📊</span> Dashboard</button>
+                <button class="nav-tab" data-tab="generate"><span class="tab-icon">✨</span> Generate</button>
+                <button class="nav-tab" data-tab="bulk"><span class="tab-icon">⚡</span> Bulk</button>
+                <button class="nav-tab" data-tab="images"><span class="tab-icon">🖼️</span> Images</button>
+                <button class="nav-tab" data-tab="hashtags"><span class="tab-icon">#️⃣</span> Hashtags</button>
+                <button class="nav-tab" data-tab="schedules"><span class="tab-icon">📅</span> Schedules</button>
+                <button class="nav-tab" data-tab="history"><span class="tab-icon">📋</span> History</button>
+            </nav>
+
+
+            <!-- ══════ TAB: Dashboard ══════ -->
+            <div class="tab-content active" id="tab-dashboard">
+                <!-- Stats Cards -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Posts</div>
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-change positive" id="statGrowth">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Published</div>
+                        <div class="stat-value" id="statPosted">0</div>
+                        <div class="stat-change">Across all platforms</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Schedules</div>
+                        <div class="stat-value" id="statSchedules">0</div>
+                        <div class="stat-change">Running automatically</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">This Week</div>
+                        <div class="stat-value" id="statWeekly">0</div>
+                        <div class="stat-change" id="statWeeklyGrowth">—</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">📈</span> Posts Over Time</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">🎯</span> Platform Split</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="platformChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Topics -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><span class="icon">🔥</span> Top Topics</div>
+                    </div>
+                    <div id="topTopics" class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <p>Generate some content to see your top topics here</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ══════ TAB: Generate ══════ -->
+            <div class="tab-content" id="tab-generate">
+                <div class="grid-2">
+                    <!-- Generator Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">🧠</span> Content Generator</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="genTopic">Topic</label>
+                            <input type="text" class="form-input" id="genTopic"
+                                   placeholder="e.g., motivation, fitness tips, technology..."
+                                   autocomplete="off">
+                        </div>
+
+                        <!-- Topic Suggestions -->
+                        <div id="topicSuggestions" class="gradient-chips" style="margin-bottom: 16px;"></div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="genType">Content Type</label>
+                                <select class="form-select" id="genType">
+                                    <option value="quote">Quote</option>
+                                    <option value="caption">Caption</option>
+                                    <option value="short_post">Short Post</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="genPlatform">Platform</label>
+                                <select class="form-select" id="genPlatform">
+                                    <option value="instagram">📷 Instagram</option>
+                                    <option value="twitter">🐦 Twitter/X</option>
+                                    <option value="pinterest">📌 Pinterest</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="genTone">Tone</label>
+                                <select class="form-select" id="genTone">
+                                    <option value="">🎲 Auto (Smart Vary)</option>
+                                    <option value="inspirational">✨ Inspirational</option>
+                                    <option value="funny">😄 Funny</option>
+                                    <option value="professional">💼 Professional</option>
+                                    <option value="casual">☕ Casual</option>
+                                    <option value="bold">🔥 Bold</option>
+                                    <option value="thoughtful">💭 Thoughtful</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="genStyle">Style</label>
+                                <select class="form-select" id="genStyle">
+                                    <option value="">🎲 Auto (Smart Vary)</option>
+                                    <option value="quote">💬 Quote</option>
+                                    <option value="tip">💡 Tip</option>
+                                    <option value="story">📖 Story</option>
+                                    <option value="question">❓ Question</option>
+                                    <option value="fact">📊 Fact</option>
+                                    <option value="listicle">📋 Listicle</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary btn-lg" id="generateBtn" style="flex:1">
+                                ✨ Generate Content
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preview -->
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><span class="icon">👁️</span> Preview</div>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-secondary" id="copyContentBtn" disabled>📋 Copy</button>
+                                    <button class="btn btn-sm btn-secondary" id="createImageBtn" disabled>🖼️ Create Image</button>
+                                </div>
+                            </div>
+                            <div class="preview-box" id="contentPreview">
+                                <span>Generated content will appear here...</span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><span class="icon">🚀</span> Quick Actions</div>
+                                <small style="color:var(--text-muted); font-size:0.7rem">Ctrl+Enter to generate</small>
+                            </div>
+                            <div class="btn-group" style="flex-wrap: wrap;">
+                                <button class="btn btn-success btn-sm" id="postNowBtn" disabled>📤 Post Now</button>
+                                <button class="btn btn-secondary btn-sm" id="regenerateBtn" disabled>🔄 Regenerate</button>
+                                <button class="btn btn-secondary btn-sm" id="getHashtagsBtn" disabled>#️⃣ Get Hashtags</button>
+                            </div>
+                        </div>
+
+                        <div class="card" id="hashtagResultCard" style="display:none">
+                            <div class="card-header">
+                                <div class="card-title"><span class="icon">#️⃣</span> Suggested Hashtags</div>
+                                <button class="btn btn-sm btn-secondary" id="copyHashtagsBtn">📋 Copy</button>
+                            </div>
+                            <div id="hashtagDisplay" style="font-size:0.85rem; color:var(--accent); line-height:2;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ══════ TAB: Images ══════ -->
+            <div class="tab-content" id="tab-images">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">🎨</span> Image Creator</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="imgText">Text</label>
+                            <textarea class="form-textarea" id="imgText"
+                                      placeholder="Enter text for the image..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Gradient</label>
+                            <div class="gradient-chips" id="gradientSelector"></div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="imgLayout">Layout</label>
+                                <select class="form-select" id="imgLayout">
+                                    <option value="centered">Centered</option>
+                                    <option value="top">Top-aligned</option>
+                                    <option value="bottom">Bottom-aligned</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="imgBrand">Branding</label>
+                                <input type="text" class="form-input" id="imgBrand" value="AutoContentGen">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-lg" id="createImgBtn" style="width:100%">
+                            🖼️ Generate Image
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><span class="icon">📷</span> Preview</div>
+                            </div>
+                            <div class="image-preview" id="imagePreview">
+                                <span class="placeholder-text">Image preview will appear here...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Gallery -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><span class="icon">🖼️</span> Gallery</div>
+                    </div>
+                    <div id="imageGallery" class="empty-state">
+                        <div class="empty-icon">🖼️</div>
+                        <p>No images generated yet</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ══════ TAB: Schedules ══════ -->
+            <div class="tab-content" id="tab-schedules">
+                <div class="grid-2">
+                    <!-- Create Schedule -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">➕</span> New Schedule</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="schedName">Schedule Name</label>
+                            <input type="text" class="form-input" id="schedName"
+                                   placeholder="e.g., Daily Motivation">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="schedTopic">Topic</label>
+                            <input type="text" class="form-input" id="schedTopic"
+                                   placeholder="e.g., motivation">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="schedFreq">Frequency</label>
+                                <select class="form-select" id="schedFreq">
+                                    <option value="daily">📅 Daily</option>
+                                    <option value="every_12h">🕐 Every 12h</option>
+                                    <option value="every_6h">⏰ Every 6h</option>
+                                    <option value="weekly">📆 Weekly</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="schedTime">Post Time</label>
+                                <input type="time" class="form-input" id="schedTime" value="09:00">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="schedTone">Tone</label>
+                                <select class="form-select" id="schedTone">
+                                    <option value="inspirational">✨ Inspirational</option>
+                                    <option value="funny">😄 Funny</option>
+                                    <option value="professional">💼 Professional</option>
+                                    <option value="casual">☕ Casual</option>
+                                    <option value="bold">🔥 Bold</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="schedPlatforms">Platforms</label>
+                                <select class="form-select" id="schedPlatforms">
+                                    <option value="instagram">📷 Instagram</option>
+                                    <option value="twitter">🐦 Twitter</option>
+                                    <option value="pinterest">📌 Pinterest</option>
+                                    <option value="instagram,twitter">📷+🐦 IG + Twitter</option>
+                                    <option value="instagram,twitter,pinterest">All Platforms</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-lg" id="createScheduleBtn" style="width:100%">
+                            📅 Create Schedule
+                        </button>
+                    </div>
+
+                    <!-- Active Schedules -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">📋</span> Active Schedules</div>
+                            <button class="btn btn-sm btn-secondary" id="refreshSchedulesBtn">🔄</button>
+                        </div>
+                        <div id="schedulesList">
+                            <div class="empty-state">
+                                <div class="empty-icon">📅</div>
+                                <p>No schedules yet. Create one to automate your posting!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ══════ TAB: Bulk Generate ══════ -->
+            <div class="tab-content" id="tab-bulk">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">⚡</span> Bulk Generator</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bulkTopic">Topic</label>
+                            <input type="text" class="form-input" id="bulkTopic" placeholder="e.g., motivation">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="bulkCount">Number of Posts</label>
+                                <select class="form-select" id="bulkCount">
+                                    <option value="3">3 posts</option>
+                                    <option value="5" selected>5 posts</option>
+                                    <option value="7">7 posts</option>
+                                    <option value="10">10 posts</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="bulkPlatform">Platform</label>
+                                <select class="form-select" id="bulkPlatform">
+                                    <option value="instagram">📷 Instagram</option>
+                                    <option value="twitter">🐦 Twitter</option>
+                                    <option value="pinterest">📌 Pinterest</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" style="display:flex; gap:12px; align-items:center">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.875rem;color:var(--text-secondary)">
+                                <input type="checkbox" id="bulkImages" checked style="accent-color:var(--accent)"> Create images for each
+                            </label>
+                        </div>
+                        <button class="btn btn-primary btn-lg" id="bulkGenerateBtn" style="width:100%">⚡ Generate Batch</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">📋</span> Results</div>
+                            <span id="bulkStatus" style="font-size:0.8rem;color:var(--text-muted)"></span>
+                        </div>
+                        <div id="bulkResults"><div class="empty-state"><div class="empty-icon">⚡</div><p>Bulk results will appear here</p></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════ TAB: Hashtags ══════ -->
+            <div class="tab-content" id="tab-hashtags">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">#️⃣</span> Hashtag Generator</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="hashTopic">Topic</label>
+                            <input type="text" class="form-input" id="hashTopic" placeholder="e.g., motivation, fitness">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="hashPlatform">Platform</label>
+                                <select class="form-select" id="hashPlatform">
+                                    <option value="instagram">📷 Instagram (30)</option>
+                                    <option value="twitter">🐦 Twitter (5)</option>
+                                    <option value="pinterest">📌 Pinterest (20)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="hashCount">Count</label>
+                                <select class="form-select" id="hashCount">
+                                    <option value="">Platform Default</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-lg" id="generateHashtagsBtn" style="width:100%">#️⃣ Generate Hashtags</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><span class="icon">✅</span> Generated Hashtags</div>
+                            <button class="btn btn-sm btn-secondary" id="copyAllHashtagsBtn" disabled>📋 Copy All</button>
+                        </div>
+                        <div id="hashtagOutput"><div class="empty-state"><div class="empty-icon">#️⃣</div><p>Hashtags will appear here</p></div></div>
+                        <div id="hashtagFormatted" style="margin-top:12px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-sm);font-size:0.8rem;color:var(--accent);display:none;word-break:break-word;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════ TAB: History ══════ -->
+            <div class="tab-content" id="tab-history">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><span class="icon">📋</span> Content History</div>
+                        <div class="btn-group">
+                            <select class="form-select" id="historyFilter" style="width: auto;">
+                                <option value="">All Platforms</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="twitter">Twitter</option>
+                                <option value="pinterest">Pinterest</option>
+                            </select>
+                            <a class="btn btn-sm btn-secondary" href="/api/export/posts/csv" download>📥 Export CSV</a>
+                            <a class="btn btn-sm btn-secondary" href="/api/export/images/zip" download>🗜️ Export Images ZIP</a>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>Content</th>
+                                    <th>Type</th>
+                                    <th>Tone</th>
+                                    <th>Platform</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable">
+                                <tr>
+                                    <td colspan="7" style="text-align:center; color: var(--text-muted); padding: 40px;">
+                                        No content generated yet
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Schedule Modal -->
+    <div class="modal-overlay" id="scheduleModal">
+        <div class="modal">
+            <div class="modal-title">📅 Edit Schedule</div>
+            <div id="scheduleModalContent"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="saveScheduleBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard JS -->
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
